@@ -13,7 +13,7 @@
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
         <maven.compiler.release>17</maven.compiler.release>
-        <maven-compiler-plugin.version>3.14.0</maven-compiler-plugin.version>
+        <maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
         <!-- 3.6+ removed suiteXmlFiles; the profiles below select a suite per platform -->
         <maven-surefire-plugin.version>3.5.6</maven-surefire-plugin.version>
 

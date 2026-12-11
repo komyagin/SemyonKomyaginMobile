@@ -17,7 +17,7 @@
         <!-- 3.6+ removed suiteXmlFiles; the profiles below select a suite per platform -->
         <maven-surefire-plugin.version>3.5.6</maven-surefire-plugin.version>
 
-        <appium.version>9.4.0</appium.version>
+        <appium.version>10.1.1</appium.version>
         <testng.version>7.11.0</testng.version>
 
         <!-- Appium 2 server; override with -Dappium-server.address=https://... for a cloud provider -->

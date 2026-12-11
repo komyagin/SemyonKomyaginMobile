@@ -15,7 +15,7 @@
         <maven.compiler.release>17</maven.compiler.release>
         <maven-compiler-plugin.version>3.14.0</maven-compiler-plugin.version>
         <!-- 3.6+ removed suiteXmlFiles; the profiles below select a suite per platform -->
-        <maven-surefire-plugin.version>3.5.6</maven-surefire-plugin.version>
+        <maven-surefire-plugin.version>3.6.1</maven-surefire-plugin.version>
 
         <appium.version>9.4.0</appium.version>
         <testng.version>7.11.0</testng.version>

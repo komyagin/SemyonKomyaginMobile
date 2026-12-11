@@ -1,14 +1,17 @@
 package setup;
 
 import io.appium.java_client.AppiumDriver;
-import org.openqa.selenium.remote.DesiredCapabilities;
+import io.appium.java_client.android.AndroidDriver;
+import io.appium.java_client.android.options.UiAutomator2Options;
+import io.appium.java_client.ios.IOSDriver;
+import io.appium.java_client.ios.options.XCUITestOptions;
+import io.appium.java_client.remote.options.BaseOptions;
 import org.testng.annotations.*;
 import pageObjects.PageObject;
 
 import java.io.File;
-import java.net.MalformedURLException;
 import java.net.URL;
-import java.util.concurrent.TimeUnit;
+import java.time.Duration;
 
 public class BaseTest implements IDriver {
 
@@ -37,50 +40,55 @@ public class BaseTest implements IDriver {
         System.out.println("Before: app type - " + appType);
         setAppiumDriver(platformName, deviceName, udid, browserName, app, appPackage, appActivity, bundleId);
         setPageObject(appType, appiumDriver);
-
     }
 
     @AfterSuite(alwaysRun = true)
-    public void tearDown() throws Exception {
+    public void tearDown() {
         if (appiumDriver != null) {
-            appiumDriver.closeApp();
+            appiumDriver.quit();
         }
         System.out.println("After: tear down done");
     }
 
     private void setAppiumDriver(String platformName, String deviceName, String udid, String browserName,
-                                 String app, String appPackage, String appActivity, String bundleId){
-        DesiredCapabilities capabilities = new DesiredCapabilities();
-        //mandatory Android capabilities
-        capabilities.setCapability("platformName",platformName);
-        capabilities.setCapability("deviceName",deviceName);
-        capabilities.setCapability("udid", udid);
+                                 String app, String appPackage, String appActivity, String bundleId) throws Exception {
+        URL serverUrl = new URL(System.getProperty("ts.appium", "http://127.0.0.1:4723"));
 
-        if(app.endsWith(".apk")) capabilities.setCapability("app", (new File(app)).getAbsolutePath());
-
-        capabilities.setCapability("browserName", browserName);
-        capabilities.setCapability("chromedriverDisableBuildCheck","true");
-
-        capabilities.setCapability("appPackage", appPackage);
-        capabilities.setCapability("appActivity", appActivity);
-
-        capabilities.setCapability("bundleId", bundleId);
-
-        try {
-            appiumDriver = new AppiumDriver(new URL(System.getProperty("ts.appium")), capabilities);
-        } catch (MalformedURLException e) {
-            System.out.println("Connection isn't established!");
-            e.printStackTrace();
+        if (platformName.toLowerCase().contains("ios")) {
+            XCUITestOptions options = applyCommon(new XCUITestOptions(), deviceName, udid, browserName, app);
+            if (!bundleId.isEmpty()) {
+                options.setBundleId(bundleId);
+            }
+            appiumDriver = new IOSDriver(serverUrl, options);
+        } else {
+            UiAutomator2Options options = applyCommon(new UiAutomator2Options(), deviceName, udid, browserName, app);
+            if (!appPackage.isEmpty()) {
+                options.setAppPackage(appPackage).setAppActivity(appActivity);
+            }
+            appiumDriver = new AndroidDriver(serverUrl, options);
         }
 
         // Timeouts tuning
-        appiumDriver.manage().timeouts().implicitlyWait(10, TimeUnit.SECONDS);
+        appiumDriver.manage().timeouts().implicitlyWait(Duration.ofSeconds(10));
+    }
 
+    private static <T extends BaseOptions<T>> T applyCommon(T options, String deviceName, String udid,
+                                                            String browserName, String app) {
+        options.setCapability("appium:deviceName", deviceName);
+        if (!udid.isEmpty()) {
+            options.setCapability("appium:udid", udid);
+        }
+        if (!browserName.isEmpty()) {
+            // browserName is a standard W3C capability: no appium: prefix
+            options.setCapability("browserName", browserName);
+        }
+        if (app != null && app.endsWith(".apk")) {
+            options.setCapability("appium:app", new File(app).getAbsolutePath());
+        }
+        return options;
     }
 
     private void setPageObject(String appType, AppiumDriver appiumDriver) throws Exception {
         pageObject = new PageObject(appType, appiumDriver);
     }
-
-
 }

@@ -12,74 +12,54 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
-        <java.source.version>1.8</java.source.version>
-        <java.target.version>1.8</java.target.version>
+        <maven.compiler.release>17</maven.compiler.release>
+        <maven-compiler-plugin.version>3.14.0</maven-compiler-plugin.version>
+        <!-- 3.6+ removed suiteXmlFiles; the profiles below select a suite per platform -->
+        <maven-surefire-plugin.version>3.5.6</maven-surefire-plugin.version>
 
-        <maven-compiler-plugin.version>3.8.1</maven-compiler-plugin.version>
-        <maven-surefire-plugin.version>2.22.2</maven-surefire-plugin.version>
+        <appium.version>9.4.0</appium.version>
+        <testng.version>7.11.0</testng.version>
 
-        <appium.version>7.3.0</appium.version>
-        <testng.vesrion>7.1.0</testng.vesrion>
+        <!-- Appium 2 server; override with -Dappium-server.address=https://... for a cloud provider -->
+        <appium-server.address>http://127.0.0.1:4723</appium-server.address>
 
-        <!-- For local testing
-        <appium-server.address>http://localhost:4723/wd/hub</appium-server.address>
-        -->
-        <!-- For cloud testing TOKEN set in system environment variable -->
-        <appium-server.address>https://EPM-TSTF:${env.TOKEN}@mobilecloud.epam.com/wd/hub</appium-server.address>
-
+        <!-- a bare `mvn test` runs the local Android suite; profiles below pick another one -->
+        <suite.file>src/test/resources/nativeTNG.xml</suite.file>
     </properties>
 
     <profiles>
         <profile>
             <id>cloudNative</id>
-            <activation>
-                <activeByDefault>false</activeByDefault>
-            </activation>
             <properties>
                 <suite.file>src/test/resources/cloudNativeTNG.xml</suite.file>
             </properties>
         </profile>
         <profile>
             <id>cloudWeb</id>
-            <activation>
-                <activeByDefault>false</activeByDefault>
-            </activation>
             <properties>
                 <suite.file>src/test/resources/cloudWebTNG.xml</suite.file>
             </properties>
         </profile>
         <profile>
             <id>iosCloudNative</id>
-            <activation>
-                <activeByDefault>false</activeByDefault>
-            </activation>
             <properties>
                 <suite.file>src/test/resources/iosCloudNativeTNG.xml</suite.file>
             </properties>
         </profile>
         <profile>
             <id>iosCloudWeb</id>
-            <activation>
-                <activeByDefault>false</activeByDefault>
-            </activation>
             <properties>
                 <suite.file>src/test/resources/iosCloudWebTNG.xml</suite.file>
             </properties>
         </profile>
         <profile>
             <id>native</id>
-            <activation>
-                <activeByDefault>false</activeByDefault>
-            </activation>
             <properties>
                 <suite.file>src/test/resources/nativeTNG.xml</suite.file>
             </properties>
         </profile>
         <profile>
             <id>web</id>
-            <activation>
-                <activeByDefault>false</activeByDefault>
-            </activation>
             <properties>
                 <suite.file>src/test/resources/webTNG.xml</suite.file>
             </properties>
@@ -95,7 +75,7 @@
         <dependency>
             <groupId>org.testng</groupId>
             <artifactId>testng</artifactId>
-            <version>${testng.vesrion}</version>
+            <version>${testng.version}</version>
         </dependency>
     </dependencies>
 
@@ -106,8 +86,7 @@
                 <artifactId>maven-compiler-plugin</artifactId>
                 <version>${maven-compiler-plugin.version}</version>
                 <configuration>
-                    <source>${java.source.version}</source>
-                    <target>${java.target.version}</target>
+                    <release>${maven.compiler.release}</release>
                     <encoding>UTF-8</encoding>
                 </configuration>
             </plugin>
@@ -117,7 +96,7 @@
                 <version>${maven-surefire-plugin.version}</version>
                 <configuration>
                     <suiteXmlFiles>
-                        <xmlFile>${suite.file}</xmlFile>
+                        <suiteXmlFile>${suite.file}</suiteXmlFile>
                     </suiteXmlFiles>
                     <systemPropertyVariables>
                         <ts.appium>${appium-server.address}</ts.appium>

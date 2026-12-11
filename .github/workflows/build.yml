@@ -1,0 +1,30 @@
+name: Build
+
+on:
+  pull_request:
+    branches:
+      - master
+    types: [ opened, reopened, synchronize ]
+  push:
+    branches:
+      - master
+
+jobs:
+  build:
+    name: Compile
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: maven
+
+      # The suites need an Appium server and a real device or emulator, which
+      # GitHub-hosted runners do not have. Compiling is what CI can honestly check.
+      - name: Compile
+        run: mvn -B clean test-compile

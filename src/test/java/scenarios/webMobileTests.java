@@ -2,10 +2,9 @@ package scenarios;
 
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
-import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.WebElement;
+import org.openqa.selenium.Keys;
 import org.openqa.selenium.support.ui.WebDriverWait;
-import org.testng.Assert;
+import java.time.Duration;
 import org.testng.annotations.Test;
 import setup.BaseTest;
 import utils.Properties;
@@ -17,14 +16,18 @@ public class webMobileTests extends BaseTest {
         getDriver().get(Properties.getProperty("url")); // open Google homepage
 
         // Make sure that page has been loaded completely
-        new WebDriverWait(getDriver(), 10).until(
+        new WebDriverWait(getDriver(), Duration.ofSeconds(10)).until(
                 wd -> ((JavascriptExecutor) wd).executeScript("return document.readyState").equals("complete")
         );
 
-        getDriver().findElement(By.xpath("//input[@name='q']")).sendKeys("EPAM");
-        getDriver().findElement(By.xpath("//button[@class='Tg7LZd']")).click();
-        WebElement result = getDriver().findElement(By.xpath("//div[contains(text(),'EPAM | Enterprise Software Development, Design & Consulting')]"));
-        Assert.assertEquals(result.getText(), "EPAM | Enterprise Software Development, Design & Consulting", "Appeared in search results");
+        // Submitting the field instead of clicking the search button: Google's
+        // button class names are obfuscated and rotate, the field name does not.
+        getDriver().findElement(By.xpath("//input[@name='q']")).sendKeys("EPAM", Keys.ENTER);
+
+        // Same reasoning for the check: result titles follow Google's layout,
+        // a link to the searched domain does not.
+        new WebDriverWait(getDriver(), Duration.ofSeconds(10)).until(
+                wd -> !wd.findElements(By.cssSelector("a[href*='epam.com']")).isEmpty());
     }
 
 }

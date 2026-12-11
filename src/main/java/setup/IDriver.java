@@ -1,9 +1,8 @@
 package setup;
 
-import io.appium.java_client.MobileDriver;
+import io.appium.java_client.AppiumDriver;
 
 public interface IDriver {
 
-    MobileDriver getDriver();
-
+    AppiumDriver getDriver();
 }
